@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全栈待办 · 番茄时钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f2f9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .app {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 32px;
+            box-shadow: 0 30px 60px rgba(0, 20, 30, 0.15);
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 32px;
+            transition: all 0.3s;
+        }
+        @media (max-width: 760px) {
+            .app {
+                grid-template-columns: 1fr;
+                gap: 28px;
+                padding: 20px;
+            }
+        }
+
+        .todo-section h2 {
+            font-size: 22px;
+            color: #1a2634;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .todo-section h2 span {
+            background: #1a2634;
+            color: white;
+            font-size: 14px;
+            border-radius: 40px;
+            padding: 0 14px;
+            line-height: 28px;
+        }
+        .todo-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .todo-input-area input {
+            flex: 2;
+            min-width: 160px;
+            padding: 12px 18px;
+            border: 1.5px solid #dde7f0;
+            border-radius: 40px;
+            font-size: 15px;
+            background: white;
+            transition: 0.2s;
+            outline: none;
+        }
+        .todo-input-area input:focus {
+            border-color: #2d7aff;
+            box-shadow: 0 0 0 3px rgba(45, 122, 255, 0.2);
+        }
+        .todo-input-area select {
+            padding: 12px 16px;
+            border: 1.5px solid #dde7f0;
+            border-radius: 40px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+        .todo-input-area button {
+            padding: 12px 28px;
+            background: #2d7aff;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(45, 122, 255, 0.25);
+        }
+        .todo-input-area button:hover {
+            background: #1a5fd9;
+            transform: scale(0.97);
+        }
+
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 12px 18px;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            border: 1px solid #ecf3fa;
+            transition: 0.2s;
+            cursor: grab;
+        }
+        .todo-item:hover {
+            border-color: #b8d0e5;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        }
+        .todo-item .tag {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 40px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .tag.work {
+            background: #f97316;
+        }
+        .tag.study {
+            background: #8b5cf6;
+        }
+        .tag.life {
+            background: #22c55e;
+        }
+        .todo-item .text {
+            flex: 1;
+            font-size: 15px;
+            color: #1e293b;
+            word-break: break-word;
+        }
+        .todo-item .text.done {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        .todo-item .actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .todo-item .actions button {
+            background: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+        .todo-item .actions .btn-done:hover {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .todo-item .actions .btn-delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .empty-tip {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 0;
+            font-size: 15px;
+        }
+
+        .pomo-section {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 8px 24px rgba(0, 20, 30, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .pomo-section .stats {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 8px 16px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+        }
+        .pomo-section .stats strong {
+            color: #0f172a;
+        }
+        .pomo-timer {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            margin: 8px 0 4px;
+        }
+        .pomo-phase {
+            font-size: 16px;
+            font-weight: 500;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 4px 20px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+        }
+        .pomo-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .pomo-controls button {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.15s;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .pomo-controls .btn-start {
+            background: #2d7aff;
+            color: white;
+            box-shadow: 0 6px 14px rgba(45, 122, 255, 0.2);
+        }
+        .pomo-controls .btn-start:hover {
+            background: #1a5fd9;
+        }
+        .pomo-controls .btn-reset {
+            background: #e2e8f0;
+        }
+        .pomo-controls .btn-reset:hover {
+            background: #cbd5e1;
+        }
+
+        /* 滚动条美化 */
+        .todo-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .todo-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+
+        <!-- ====== 左侧：待办区域 ====== -->
+        <section class="todo-section">
+            <h2>
+                📋 任务清单
+                <span id="taskCounter">0</span>
+            </h2>
+            <div class="todo-input-area">
+                <input type="text" id="todoInput" placeholder="写一个具体任务..." />
+                <select id="categorySelect">
+                    <option value="work">💼 工作</option>
+                    <option value="study">📚 学习</option>
+                    <option value="life">🌸 生活</option>
+                </select>
+                <button id="addBtn">➕ 添加</button>
+            </div>
+            <div class="todo-list" id="todoListContainer">
+                <!-- JS 动态渲染 -->
+            </div>
+        </section>
+
+        <!-- ====== 右侧：番茄时钟 ====== -->
+        <section class="pomo-section">
+            <div class="stats">
+                <span>✅ 已完成 <strong id="doneCount">0</strong></span>
+                <span>⏱️ 专注 <strong id="focusMin">0</strong> 分钟</span>
+            </div>
+            <div class="pomo-timer" id="timerDisplay">25:00</div>
+            <div class="pomo-phase" id="phaseDisplay">🍅 工作</div>
+            <div class="pomo-controls">
+                <button class="btn-start" id="pomoStartBtn">▶ 开始</button>
+                <button class="btn-reset" id="pomoResetBtn">↺ 重置</button>
+            </div>
+            <p style="margin-top: 18px; font-size: 13px; color: #94a3b8;">点击任务可自动设定时长（默认25分）</p>
+        </section>
+    </div>
+
+    <script>
+        const STATE_KEY = 'pomodoro_app_data';
+
+        function getDefaultState() {
+            return {
+                todos: [],
+                focusMinutes: 0, 
+                pomodoro: {
+                    phase: 'work', 
+                    timeLeft: 25 * 60, 
+                    isRunning: false,
+                    timerId: null,
+                    workDuration: 25,
+                    breakDuration: 5,
+                }
+            };
+        }
+        function loadState() {
+            const raw = localStorage.getItem(STATE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    const def = getDefaultState();
+                    parsed.pomodoro = { ...def.pomodoro, ...parsed.pomodoro };
+                    return parsed;
+                } catch (e) { console.warn('数据解析失败，重置'); }
+            }
+            return getDefaultState();
+        }
+
+        function saveState(state) {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        let appState = loadState();
+
+        const todoInput = document.getElementById('todoInput');
+        const categorySelect = document.getElementById('categorySelect');
+        const addBtn = document.getElementById('addBtn');
+        const todoListEl = document.getElementById('todoListContainer');
+        const taskCounter = document.getElementById('taskCounter');
+        const doneCountEl = document.getElementById('doneCount');
+        const focusMinEl = document.getElementById('focusMin');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const phaseDisplay = document.getElementById('phaseDisplay');
+        const pomoStartBtn = document.getElementById('pomoStartBtn');
+        const pomoResetBtn = document.getElementById('pomoResetBtn');
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        }
+
+        function addTodo(text, category) {
+            if (!text.trim()) return alert('请输入任务内容');
+            const newTodo = {
+                id: generateId(),
+                text: text.trim(),
+                category: category || 'work',
+                done: false,
+                created_at: new Date().toISOString()
+            };
+            appState.todos.unshift(newTodo);
+            syncAndRender();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        function toggleTodo(id) {
+            const todo = appState.todos.find(t => t.id === id);
+            if (!todo) return;
+            todo.done = !todo.done;
+            syncAndRender();
+        }
+
+        function deleteTodo(id) {
+            appState.todos = appState.todos.filter(t => t.id !== id);
+            syncAndRender();
+        }
+
+
+        function getStats() {
+            const total = appState.todos.length;
+            const done = appState.todos.filter(t => t.done).length;
+            return { total, done };
+        }
+        function clearPomoTimer() {
+            if (appState.pomodoro.timerId) {
+                clearInterval(appState.pomodoro.timerId);
+                appState.pomodoro.timerId = null;
+            }
+            appState.pomodoro.isRunning = false;
+        }
+
+        function updateTimerDisplay() {
+            const totalSec = appState.pomodoro.timeLeft;
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const phase = appState.pomodoro.phase;
+            phaseDisplay.textContent = phase === 'work' ? '🍅 工作中' : '☕ 休息中';
+            pomoStartBtn.textContent = appState.pomodoro.isRunning ? '⏸ 暂停' : '▶ 开始';
+        }
+
+        function tickPomo() {
+            if (appState.pomodoro.timeLeft <= 0) {
+                clearPomoTimer();
+                if (appState.pomodoro.phase === 'work') {
+                    const workDuration = appState.pomodoro.workDuration;
+                    appState.focusMinutes += workDuration;
+                    try { new Notification('🍅 番茄钟完成！该休息啦～'); } catch (e) {}
+                    appState.pomodoro.phase = 'break';
+                    appState.pomodoro.timeLeft = appState.pomodoro.breakDuration * 60;
+                } else {
+                    try { new Notification('☕ 休息结束，继续加油！'); } catch (e) {}
+                    appState.pomodoro.phase = 'work';
+                    appState.pomodoro.timeLeft = appState.pomodoro.workDuration * 60;
+                }
+                appState.pomodoro.isRunning = false;
+                syncAndRender();
+                return;
+            }
+
+
+            appState.pomodoro.timeLeft -= 1;
+
+            saveState(appState);
+            updateTimerDisplay();
+            updateStatsUI(); 
+        }
+
+        function togglePomo() {
+            if (appState.pomodoro.isRunning) {
+
+                clearPomoTimer();
+                appState.pomodoro.isRunning = false;
+                syncAndRender();
+                return;
+            }
+
+            if (appState.pomodoro.timeLeft <= 0) {
+                appState.pomodoro.phase = 'work';
+                appState.pomodoro.timeLeft = appState.pomodoro.workDuration * 60;
+            }
+
+            appState.pomodoro.isRunning = true;
+            appState.pomodoro.timerId = setInterval(() => {
+                tickPomo();
+            }, 1000);
+            syncAndRender();
+        }
+
+        function resetPomo() {
+            clearPomoTimer();
+            appState.pomodoro.phase = 'work';
+            appState.pomodoro.timeLeft = appState.pomodoro.workDuration * 60;
+            appState.pomodoro.isRunning = false;
+            syncAndRender();
+        }
+
+
+        function setPomoFromTodo(todoId) {
+            const todo = appState.todos.find(t => t.id === todoId);
+            if (!todo) return;
+
+            if (todo.done) return alert('✅ 已完成的任务不能启动番茄钟哦');
+
+
+            clearPomoTimer();
+            appState.pomodoro.isRunning = false;
+            appState.pomodoro.phase = 'work';
+
+            appState.pomodoro.timeLeft = appState.pomodoro.workDuration * 60;
+            syncAndRender();
+
+            togglePomo();
+        }
+
+     
+        function renderTodos() {
+            if (appState.todos.length === 0) {
+                todoListEl.innerHTML = `<div class="empty-tip">✨ 添加一条任务，开始专注吧</div>`;
+                return;
+            }
+            let html = '';
+            appState.todos.forEach(todo => {
+                const tagClass = todo.category || 'work';
+                const tagMap = { work: '💼 工作', study: '📚 学习', life: '🌸 生活' };
+                const doneClass = todo.done ? 'done' : '';
+                html += `
+                    <div class="todo-item" draggable="false">
+                        <span class="tag ${tagClass}">${tagMap[tagClass] || '工作'}</span>
+                        <span class="text ${doneClass}">${todo.text}</span>
+                        <div class="actions">
+                            <button class="btn-done" data-id="${todo.id}" data-action="toggle" title="切换完成">${todo.done ? '↩️' : '✅'}</button>
+                            <button class="btn-delete" data-id="${todo.id}" data-action="delete" title="删除">🗑️</button>
+                            <button style="background:none;border:none;cursor:pointer;font-size:16px;" data-id="${todo.id}" data-action="pomo" title="启动番茄钟">🍅</button>
+                        </div>
+                    </div>
+                `;
+            });
+            todoListEl.innerHTML = html;
+
+            todoListEl.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    const action = btn.dataset.action;
+                    if (action === 'toggle') toggleTodo(id);
+                    else if (action === 'delete') deleteTodo(id);
+                    else if (action === 'pomo') setPomoFromTodo(id);
+                });
+            });
+        }
+
+        function updateStatsUI() {
+            const stats = getStats();
+            taskCounter.textContent = stats.total;
+            doneCountEl.textContent = stats.done;
+            focusMinEl.textContent = appState.focusMinutes || 0;
+        }
+
+
+        function syncAndRender() {
+            if (!appState.pomodoro.isRunning && appState.pomodoro.timerId) {
+                clearInterval(appState.pomodoro.timerId);
+                appState.pomodoro.timerId = null;
+            }
+            saveState(appState);
+            renderTodos();
+            updateStatsUI();
+            updateTimerDisplay();
+        }
+
+      
+        function init() {
+
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+
+            addBtn.addEventListener('click', () => {
+                addTodo(todoInput.value, categorySelect.value);
+            });
+            todoInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addTodo(todoInput.value, categorySelect.value);
+            });
+
+
+            pomoStartBtn.addEventListener('click', togglePomo);
+            pomoResetBtn.addEventListener('click', resetPomo);
+
+
+            if (appState.pomodoro.timeLeft <= 0) {
+                appState.pomodoro.timeLeft = appState.pomodoro.workDuration * 60;
+                appState.pomodoro.phase = 'work';
+            }
+            if (appState.pomodoro.isRunning) {
+                appState.pomodoro.isRunning = false; 
+            }
+            syncAndRender();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { todoInput.value = ''; }
+            });
+
+            console.log('🚀 App 初始化完成，数据已持久化到 LocalStorage');
+        }
+
+        // 启动！
+        init();
+    </script>
+</body>
+</html>
